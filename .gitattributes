@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.m4s binary
+*.mp4 binary
+*.png binary
+*.webp binary
+*.woff2 binary
+site/vendor/hls.light.min.js -text -diff
+site/vendor/*LICENSE* -text -diff
+site/assets/OFL.txt -text -diff
