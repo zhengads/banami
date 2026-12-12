@@ -38,7 +38,7 @@ function guideCover(f){
   return `<span class="art book" style="--h:${hue}"><i></i><b>${escapeText(f.title.split(/[（(～/]/)[0])}</b></span>`;
 }
 function guideBadge(f) {
-  return f.uploader?'UP 主投稿': f.genres.includes('电影')?'电影':`${f.episodes.length} 集`;
+  return f.uploader?`${f.episodes.length} 部短片`: f.genres.includes('电影')?'电影':`${f.episodes.length} 集`;
 }
 function results(items) {
   const covers=items.filter(f=>!f.ext || f.art!=null || f.id==='frieren');
@@ -79,10 +79,10 @@ function guidePage(f,requested) {
         <div class="numbers ${f.uploader?'uploads':''}">${tabs.join('')}</div>
       </section>
       <section class="channel-board">
-        <h2>${icon('link')}选择频道</h2>
+        <h2>${icon('link')}选择频道 <small>${targets.length} 个入口</small></h2>
         <p class="now">${s.title} · ${escapeText(label)} ${escapeText(name)}</p>
         ${targets.map(({key,name,url,note})=>`<a class="channel" data-station="${key}" href="${escapeText(url)}" ${extAttrs}>
-          <span class="signal">${icon('play')}</span><span><b>${name}</b><small>${key==='u'?escapeText(f.uploader)+' · ':''}${escapeText(note)}</small></span>${icon('out')}</a>`).join('')}
+          <span class="signal">${icon('play')}</span><span><b>${name}</b>${p?.index===i&&p.channel===key?'<span class="visited">上次选择</span>':''}<small>${key==='u'?escapeText(f.uploader)+' · ':''}${escapeText(note)}</small></span>${icon('out')}</a>`).join('')}
         ${ep[3].links.m?`<a class="backup" href="https://cn.xgcartoon.com/detail/${s.detail}" ${extAttrs}>西瓜卡通打不开？查看分集目录 ${icon('out')}</a>`:''}
         <p class="dim">新标签页打开所选单集。播放、会员和地区限制由各站决定。</p>
         <div class="step"><a ${i>0?`href="${route(i-1)}"`:'aria-disabled="true"'}>${icon('prev')}上一集</a>

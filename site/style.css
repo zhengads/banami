@@ -306,6 +306,8 @@ textarea{display:block;background:#10131f;resize:vertical;width:100%;font-size:1
 .seasons a[aria-current],.seasons a:hover,.numbers a:not([aria-current]):hover{background:#ff75951a;border-color:#ff709570;color:#ff91ae}
 .channel-board{background:#161a26;border:1px solid var(--rule);padding:24px;border-radius:18px}
 .channel-board h2{font-size:21px}
+.channel-board h2 small{margin-left:auto;font-size:13px}
+.channel .visited{margin-left:10px;font-size:12px;color:#ff9aba}
 .now{margin:6px 0 18px;color:#ffd6e2;font-size:15px}
 .channel{gap:13px;border:1px solid #ffffff0b;background:#202534;border-radius:12px;padding:12px 14px;margin-top:10px}
 .channel b{font-size:16px;font-weight:600}
