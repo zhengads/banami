@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0c0e16">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="番屿，按季选集，选择频道。跨站找番、追番日历和站内放映。">
   <title>番屿 · 追番导航</title>
   <link rel="icon" type="image/svg+xml" href="mark.svg">
@@ -11,6 +11,7 @@
   <script defer src="catalog.js"></script>
   <script defer src="captions.js"></script>
   <script defer src="channels.js"></script>
+  <script defer src="posters.js"></script>
   <script defer src="guide.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -19,14 +20,15 @@
     <div class="wrap top">
       <a class="brand" href="#home" aria-label="番屿首页"><img width="43" height="40" src="mark.svg" alt="">番屿</a>
       <nav aria-label="主导航">
-        <a href="#home">首页</a><a href="#library">番剧库</a><a href="#week">追番日历</a><a href="#following">我的追番</a>
+        <a href="#home">首页</a><a href="#library">番剧库</a><a href="#cinema">放映室</a><a href="#week">追番日历</a><a href="#following">我的追番</a>
       </nav>
       <div class="tools">
         <form id="search" role="search">
           <button aria-label="搜索" data-icon="search"></button>
-          <input id="query" autocomplete="off" type="search" aria-label="搜索动画" placeholder="搜索番名、类型、UP 主">
+          <input id="query" autocomplete="off" type="search" aria-label="搜索动画" placeholder="搜索番剧、电影、UP 主">
           <kbd>/</kbd>
         </form>
+        <button id="theme" data-action="theme" aria-label="切换主题"></button>
         <a href="#history" aria-label="观看历史" title="观看历史" data-icon="history"></a>
         <button data-action="import" class="add" title="添加片源" aria-label="添加片源"><span data-icon="folder"></span><b>添加片源</b></button>
       </div>

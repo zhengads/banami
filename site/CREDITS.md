@@ -2,7 +2,7 @@
 
 ## 站外频道
 
-分集目录整理自哔哩哔哩的公开剧集信息、稀饭动漫 Next 和西瓜卡通的番剧目录，部分集次补充了巴哈姆特动画疯和 Crunchyroll 的网页。仅保存用于识别作品、集次和页面的资料。目录为静态快照，分季方式按本项目展示需要整合，有时与原站总集号不同。未复制这些站点的视频、播放器或官方海报。
+分集目录整理自哔哩哔哩的公开剧集信息、稀饭动漫 Next 和西瓜卡通的番剧目录，部分集次补充了巴哈姆特动画疯和 Crunchyroll 的网页。仅保存用于识别作品、集次和页面的资料。目录为静态快照，分季方式按本项目展示需要整合，有时与原站总集号不同。不托管这些站点的视频或播放器。
 
 UP 主短片链接到原投稿。[原神](https://www.bilibili.com/video/av1153233421/)的《烬中歌》和[《未行之路》](https://www.bilibili.com/video/BV1bD421G7hy/)，以及崩坏3第一偶像爱酱的[《薪炎永燃》](https://www.bilibili.com/video/BV1b44y1q7Cb/)和[《毕业旅行》](https://www.bilibili.com/video/BV1Kj411g7Lu/)。未把剪辑、解说或预告当作对应正片。
 
@@ -25,9 +25,9 @@ UP 主短片链接到原投稿。[原神](https://www.bilibili.com/video/av11532
 | [Pepper & Carrot 3 · The Secret Ingredients](https://archive.org/details/pepper-carrot-episode-3-the-secret-ingredients-english) | [Morevna Project](https://morevnaproject.org/pepper-and-carrot/) / 原作 David Revoy | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [Pepper & Carrot 4 · Stroke of Genius](https://archive.org/details/pepper-carrot-episode-4-stroke-of-genius-1080p) | Morevna Project / [David Revoy](https://www.peppercarrot.com/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
-## 字幕、插画和依赖
+## 字幕、封面和依赖
 
 - 对照 [Sintel 英文字幕](https://media.xiph.org/sintel/subtitles/sintel_en.srt) 和 Morevna 的[第 3 集](https://github.com/morevnaproject-org/subtitles-translation/blob/HEAD/pepper-and-carrot-ep03.msrt)、[第 4 集](https://github.com/morevnaproject-org/subtitles-translation/blob/HEAD/pepper-and-carrot-ep04.msrt)制作简体中文译字幕，调整时间、断句和格式。译文使用对应原片许可，分别为 CC BY 3.0 和 CC BY-SA 4.0。译名及翻译由 AI 辅助完成，可能有误。
-- assets 下的四张 PNG 为 OpenAI 图像工具生成的非官方主题插画，内容和角色形象可能与原作有差异。插画与商标等第三方权利不随上述影片许可一并授予。
+- 线上版通过[封面索引](posters.js)引用作品条目、出品方和原投稿展示的图片。每行依次列出封面网址、作品来源页和独立本地版文件名。键名后缀用于区分季度、分部或单条投稿。部分平台会为同一作品的多个分部使用同一张海报。
+- 番剧和电影的封面来自[哔哩哔哩](https://www.bilibili.com/)、[MyAnimeList](https://myanimelist.net/) 等作品条目，《进击的巨人》完结篇使用动画官网的[前篇宣传图](https://shingeki.tv/news/archives/7532)和[后篇宣传图](https://shingeki.tv/news/archives/7798)。UP 主短片使用原投稿封面。放映室使用 [Blender Studio](https://studio.blender.org/projects/) 与 [Morevna Project](https://morevnaproject.org/pepper-and-carrot/) 的作品图。封面、片名标识等第三方素材的权利归各自权利人所有，站内影片许可不延伸到站外封面。
 - [hls.js](https://github.com/video-dev/hls.js) 使用轻量构建，版权及 Apache 2.0 许可见 [hls-LICENSE.txt](vendor/hls-LICENSE.txt)。
-- [Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Serif+SC) 标题字形子集由 Google Fonts 提供，见 [SIL OFL 1.1](assets/OFL.txt)。

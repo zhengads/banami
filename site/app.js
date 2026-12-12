@@ -8,8 +8,9 @@ const icons = {
   folder:'<path d="M2 18V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM9 13.5h6M12 10.5v6"/>',
   play:'<path fill="currentColor" stroke="none" d="M5 4.25q0-2.4 2.4-1.2l13 7.6q1.9 1.3 0 2.7l-13 7.6Q5 22 5 19.7Z"/>',
   heart:'<path d="M12 21C9 18 2 14 2 8.6 2 3 8.2.8 12 6c3.8-5.2 10-3 10 2.6C22 14 15 18 12 21Z"/>',
-  star:'<path d="M12 1Q13 11 23 12 13 13 12 23 11 13 1 12 11 11 12 1Z" fill="currentColor" stroke="none"/>',
-  stars:'<path fill="currentColor" stroke="none" d="M9 4Q10.5 12.5 18 14 10.5 15.5 9 24 7.5 15.5 0 14 7.5 12.5 9 4ZM18 0Q19 5 24 6 19 7 18 12 17 7 12 6 17 5 18 0Z"/>',
+  rotate:'<path d="M3 11a9 9 0 0 1 15.2-5.7L21 8m0-5v5h-5m5 5a9 9 0 0 1-15.2 5.7L3 16m0 5v-5h5"/>',
+  moon:'<path d="M20.7 13.4A9 9 0 0 1 10.6 3.3 9 9 0 1 0 20.7 13.4Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6M18.4 18.4 20 20M4 20l1.6-1.6M18.4 5.6 20 4"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-13 5h1m3 0h1m3 0h1"/>',
   next:'<path d="m9 5 7 7-7 7"/>', prev:'<path d="m15 5-7 7 7 7"/>',
@@ -33,7 +34,7 @@ const genres = ['全部','多频道','UP主投稿','国创','电影','热血','�
 const days = ['周一','周二','周三','周四','周五','周六','周日'];
 let selectedDay=(new Date().getDay()+6)%7;
 const time = seconds => `${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
-const still = f => f.id==='frieren'?'assets/frieren.png':f.id==='sintel'||f.private ? 'assets/sintel-hero.png' : `assets/${f.episodes[0][0]}.webp`;
+const still = f => `assets/${f.episodes[0][0]}.webp`;
 const key = 'banami:watch:v1';
 const empty = () => ({follows:[], progress:{}, days:{}});
 let db = empty();
@@ -52,6 +53,15 @@ function save() {
   try { localStorage.setItem(key, JSON.stringify(db)); }
   catch { toast('浏览器未允许存储，本次进度只在当前页面有效。'); }
 }
+function applyTheme(dark) {
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  const btn=$('#theme');
+  btn.innerHTML=icon(dark?'sun':'moon');
+  btn.title=`切换到${dark?'浅色':'深色'}模式`;
+  btn.setAttribute('aria-label',btn.title);
+  document.querySelector('meta[name="theme-color"]').content=dark?'#161719':'#ffffff';
+}
+applyTheme(db.dark===true);
 const isFollowing = f => db.follows.includes(f.id);
 function follow(f, short=false) {
   const active=isFollowing(f);
@@ -77,80 +87,99 @@ function matches(f,filter) {
   if(filter==='站内放映')return !f.ext;
   return filter==='全部'||(filter==='系列' ? f.episodes.length>1 : f.genres.includes(filter));
 }
-function cover(f) {
-  if(f.ext)return guideCover(f);
-  if(f.panel!=null) return `<span class="art painted" style="--x:${f.panel*20}%"></span>`;
-  if(f.private) return `<span class="art local-art">${icon('film')}</span>`;
-  return `<img class="art ${f.id}" src="${f.id==='sintel'?'assets/sintel-hero.png':still(f)}" alt="">`;
+const horizontal = f => !f.ext || Boolean(f.uploader);
+function posterKey(f,index=0) {
+  const s=f.episodes[index]?.[3]?.s;
+  const part=f.uploader||f.id==='cam' ? index+1 : s ? f.seasons.indexOf(s)+1 : 1;
+  return part>1 ? `${f.id}-${part}` : f.id;
 }
-function card(f, showProgress=false, plan=false) {
+function posterURL(key) {
+  const [url,,filename]=POSTERS[key];
+  return location.protocol==='file:'?`posters/${filename}`:url;
+}
+function cover(f,index=0,eager=false) {
+  const key=posterKey(f,index);
+  if(f.private)return `<span class="art local-art">${icon('film')}</span>`;
+  const fallback=key!==f.id ? posterURL(f.id) : !f.ext ? still(f) : '';
+  return `<span class="art">
+    <span class="missing" aria-hidden="true">${icon('film')}<b>${escapeText(f.title)}</b></span>
+    <img src="${escapeText(posterURL(key))}" data-fallback="${escapeText(fallback)}" loading="${eager?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer" alt="">
+    </span>`;
+}
+app.addEventListener('error',e=>{
+  const im=e.target;
+  if(!im.matches('img[data-fallback]'))return;
+  const next=im.dataset.fallback;
+  if(next && next!==im.getAttribute('src')) {
+    im.dataset.fallback='';
+    im.src=next;
+  } else {
+    im.closest('.art').classList.add('failed');
+    im.remove();
+  }
+},true);
+function card(f,showProgress=false,plan=false,eager=false) {
   const p=db.progress[f.id];
-  const part=p && f.episodes[p.index];
+  const part=showProgress && p && f.episodes[p.index];
   const count=f.episodes.length;
-  const label=f.ext?(showProgress&&part?(p.ended?'本集看完':'上次打开'):guideBadge(f)):showProgress && part ? (p.ended?'本集看完':`看到 ${time(p.at)}`) : count>1?`收录 ${count} 话`:f.private?'本地':time(f.episodes[0][2]);
-  const sub=showProgress && part && count>1 ? part[1] : f.genres.slice(0,2).join(' / ');
+  const label=part?(p.ended?'本集看完':f.ext?'上次打开':`看到 ${time(p.at)}`):
+    f.ext?guideBadge(f):f.private?'本地':count>1?`${count} 集`:time(f.episodes[0][2]);
+  const sub=part&&count>1 ? part[1] : f.uploader ? `UP 主 · ${f.uploader}` : f.genres.slice(0,2).join(' / ');
   const percent=p?.duration ? Math.min(100,p.at/p.duration*100) : 0;
-  return `<article class="tile">
-    <a class="poster" href="#play/${f.id}" aria-label="${f.ext?'选集':'播放'} ${escapeText(f.title)}">
-      ${cover(f)}<span class="shadow"></span><span class="badge">${label}</span>
-      ${p&&!f.ext?`<span class="meter"><i style="width:${percent}%"></i></span>`:''}
-      <span class="play-dot">${icon('play')}</span>
+  const name=escapeText(f.title);
+  return `<article class="tile ${horizontal(f)?'landscape':''}">
+    <a class="title-link" href="#play/${f.id}" aria-label="${f.ext?'选集':'播放'} ${name}" title="${name}">
+      <div class="poster">${cover(f,part?p.index:0,eager)}
+        ${p&&!f.ext?`<span class="meter"><i style="width:${percent}%"></i></span>`:''}
+      </div>
+      <span class="name">${name}</span>
     </a>
     ${f.private?'':follow(f,true)}
-    <a class="name" href="#play/${f.id}" title="${escapeText(f.title)}">${escapeText(f.title)}</a>
-    <p>${escapeText(sub)}</p>
+    <p><span>${escapeText(sub)}</span><span>${escapeText(label)}</span></p>
     ${plan?`<button class="plan" data-action="plan" data-id="${f.id}">${icon('calendar')}${days[db.days[f.id]] || '安排追番'}</button>`:''}
   </article>`;
 }
-function grid(items,progress=false,plan=false) {
-  return `<div class="grid">${items.map(f=>card(f,progress,plan)).join('')}</div>`;
+function grid(items,progress=false,plan=false,eager=false) {
+  // Preserve ordering in history, even when portrait and landscape releases alternate.
+  const rows=[];
+  for(const f of items){
+    const wide=horizontal(f);
+    if(!rows.length||rows.at(-1).wide!==wide)rows.push({wide,list:[]});
+    rows.at(-1).list.push(f);
+  }
+  return rows.map(({wide,list})=>`<div class="grid${wide?' wides':''}">${list.map((f,i)=>card(f,progress,plan,eager&&i<12)).join('')}</div>`).join('');
 }
 function filters(values, chosen, action) {
   return `<div class="filters">${values.map(t=>`<button data-action="${action}" data-value="${t}" aria-pressed="${chosen===t}">${t}</button>`).join('')}</div>`;
 }
 function heading(text, symbol, extra='', link='', more='查看全部') {
-  return `<div class="row-title"><h2>${icon(symbol)}${text}</h2>${extra}${link?`<a class="more" href="#${link}">${more}${icon('next')}</a>`:''}</div>`;
+  return `<div class="row-title"><h2>${symbol?icon(symbol):''}${text}</h2>${extra}${link?`<a class="more" href="#${link}">${more}${icon('next')}</a>`:''}</div>`;
 }
-let feature=0, homeType='全部', libraryType='全部', followType='全部';
-function hero() {
-  const f=byId(FEATURES[feature]);
-  const pic = f.id==='sintel'?'assets/sintel-hero.png':still(f);
-  const ep=f.episodes[0];
-  const resumed=db.progress[f.id] && !db.progress[f.id].ended;
-  const title = f.title;
-  return `<section class="hero ${f.id}${f.ext?' sintel':''}" aria-label="本期精选">
-    <img class="scene" fetchpriority="high" src="${pic}" alt="">
-    <div class="wrap canvas">
-      <div class="hero-text">
-        <h1 class="${title.length>=5?'compact':''}">${title}</h1>
-        <div class="subtitle">${icon('star')}<span>${f.original}</span>${icon('star')}</div>
-        <div class="meta"><span>${f.year}</span><i></i><span>${f.ext?'两季 · '+f.episodes.length+' 集':f.episodes.length===1?time(ep[2]):'收录 2 话'}</span><i></i>${f.genres.map(t=>`<span>${t}</span>`).join('')}</div>
-        <p>${f.intro}</p>
-        <div class="actions"><a href="#play/${f.id}" class="btn primary">${icon('play')}${f.ext?(resumed?'继续选集':'选集观看'):resumed?'继续播放':'立即播放'}</a>${follow(f)}</div>
-      </div>
-      <div class="carousel">
-        <button data-action="prev" class="circle" aria-label="上一部">${icon('prev')}</button>
-        ${FEATURES.map((id,n)=>`<button data-action="feature" data-value="${n}" class="thumb ${id}" aria-label="切换至${byId(id).title}" aria-pressed="${feature===n}"><img src="${still(byId(id))}" alt=""></button>`).join('')}
-        <button data-action="next" class="circle" aria-label="下一部">${icon('next')}</button>
-      </div>
-    </div>
-  </section>`;
-}
+let homeType='精选', libraryType='全部', followType='全部', offset=0;
+const picks=['frieren','titan','spy','sins','curse','rock','ss39433','natsume','ss2727','dungeon','ss21542','ss1733'];
+const movieIds=['ss45005','ss33343','ss12116','ss2546','ss47602'];
+const uploads=GUIDE.filter(f=>f.uploader);
+const regular=GUIDE.filter(f=>!f.uploader && !f.genres.includes('电影'));
+const featured=[...picks.map(byId), ...regular.filter(f=>!picks.includes(f.id))];
+const topics=['精选','多频道','热血','奇幻','日常','校园','国创','运动'];
 function home() {
   const recent=historyList().filter(f=>!db.progress[f.id].ended || db.progress[f.id].index<f.episodes.length-1);
-  const picks=GUIDE.filter(f=>f.art!=null);
-  const list=FILMS.filter(f=>matches(f,homeType)).slice(0,6);
-  return hero()+`<div class="wrap shelves">
-    <section>${heading('热门番剧','stars','','library','全部番剧')}${grid(picks)}</section>
-    ${recent.length?`<section>${heading('继续观看','history','','history','观看历史')}<div class="wide-list">${recent.slice(0,3).map(f=>wide(f,true)).join('')}</div></section>`:''}
-    <section>${heading('站内放映','film',filters(['全部','奇幻','冒险','科幻','治愈'],homeType,'home-filter'),'cinema')}${grid(list)}</section>
-    <section>${heading('UP 主动画','play','','library/UP主投稿','全部投稿')}${results(GUIDE.filter(f=>f.uploader))}</section>
+  const titles=featured.filter(f=>homeType==='精选'||matches(f,homeType));
+  const batch=titles.slice(offset).concat(titles.slice(0,offset)).slice(0,12);
+  const more=titles.length>12 ? `<button class="refresh" data-action="rotate" data-value="${titles.length}">${icon('rotate')}换一批</button>`:'';
+  const filtersRow=filters(topics,homeType,'home-filter')+more;
+  return `<div class="wrap shelves">
+    ${recent.length?`<section class="recent"><a class="recent-link" href="#history">${icon('history')}继续观看${icon('next')}</a>
+      ${recent.slice(0,3).map(f=>{
+        const p=db.progress[f.id];
+        const pos=f.ext?(p.ended?'下一集':f.episodes[p.index][1]):p.ended?'下一话':time(p.at);
+        return `<a href="#play/${f.id}"><strong>${escapeText(f.title)}</strong><span>${escapeText(pos)}</span></a>`;
+      }).join('')}</section>`:''}
+    <section class="lead">${heading('番剧推荐','',filtersRow,'library','全部番剧')}${grid(batch,false,false,true)}</section>
+    <section class="movies">${heading('动画电影','')}${grid(movieIds.map(byId))}</section>
+    <section>${heading('站内放映','', '', 'cinema','全部放映')}${grid(FILMS.slice(0,4))}</section>
+    <section>${heading('UP 主动画','', '', 'library/UP主投稿','全部投稿')}${grid(uploads)}</section>
   </div>`;
-}
-function wide(f,recent=false) {
-  const p=recent?db.progress[f.id]:null;
-  const desc=f.ext?(p.ended?'下一集':f.episodes[p.index][1]):p?(p.ended?'下一话':`上次看到 ${time(p.at)}`):`${f.year}　${f.genres.join(' / ')}`;
-  return `<a href="#play/${f.id}" class="land">${f.ext?cover(f):`<img loading="lazy" src="${still(f)}" alt="">`}<span class="land-text"><b>${escapeText(f.title)}</b><small>${escapeText(desc)}</small></span>${icon('play')}</a>`;
 }
 function blank(title,body,href='#library',label='浏览番剧库') {
   return `<div class="empty">${icon('film')}<h3>${title}</h3><p>${body}</p><a class="btn glass" href="${href}">${label}</a></div>`;
@@ -170,7 +199,7 @@ function following() {
   };
   const results=items.filter(f=>followType==='全部'||followType===progress(f));
   return heading('我的追番','heart',filters(['全部','想看','在看','已看完'],followType,'follow-filter'))+
-    (results.length?grid(results,true,true):blank(items.length?'这里还没有动画':'还没有追番','点击海报右上角的爱心，把想看的动画收在这里。'));
+    (results.length?grid(results,true,true):blank(items.length?'这里还没有动画':'还没有追番','点击片名旁的爱心，把想看的动画收在这里。'));
 }
 function calendar() {
   const today=(new Date().getDay()+6)%7;
@@ -198,9 +227,9 @@ function modal(title,body) {
   box.showModal();
 }
 function showCredits(){
-  modal('片源与授权',`<p class="dim">站外频道链接到第三方网页，本站无法核实所有来源的授权和可用性。封面含 AI 主题插画，并非官方海报。问题反馈请前往 <a href="https://github.com/zhengads/banami/issues" target="_blank" rel="noopener noreferrer">项目反馈页</a>。</p><p class="dim">站内放映收录下列开放许可动画。影片已转码并保留片尾，片名为本站译名。作品和中文译字幕沿用下方许可。</p>
+  modal('片源与授权',`<p class="dim">站外频道链接到第三方网页，本站无法核实所有来源的授权和可用性。封面来自对应作品的番剧条目、出品方或原投稿，详情见制作记录。问题反馈请前往 <a href="https://github.com/zhengads/banami/issues" target="_blank" rel="noopener noreferrer">项目反馈页</a>。</p><p class="dim">站内放映收录下列开放许可动画。影片已转码并保留片尾，片名为本站译名。作品和中文译字幕沿用下方许可。</p>
     ${FILMS.map(f=>f.episodes.map(ep=>credit(f,ep)).join('')).join('')}
-    <p class="dim">播放器使用 hls.js · Apache 2.0。标题字体为 Noto Serif SC · OFL 1.1。详细来源、修改及许可见 <a href="CREDITS.md" target="_blank" rel="noopener">制作记录</a>。</p>`);
+    <p class="dim">播放器使用 hls.js · Apache 2.0。详细来源、修改及许可见 <a href="CREDITS.md" target="_blank" rel="noopener">制作记录</a>。</p>`);
 }
 function showImport(){
   modal('添加片源',`<p class="dim">选择本机视频，或输入允许播放的直链。文件不会上传，网址只在本次页面中使用。</p>
@@ -391,6 +420,7 @@ function render(resetScroll=false) {
   const route=Object.hasOwn(sections,path)||path==='play'?path:'home';
   if(box.open)box.close();
   const sameShow=route==='play' && $('.guide')?.dataset.id===id;
+  const oldSeason=$('.seasons [aria-current]')?.textContent;
   if(resetScroll && !sameShow)scrollTo(0,0);
   let q='';
   if(route==='library'&&id){try{q=decodeURIComponent(id);}catch{}}
@@ -404,7 +434,9 @@ function render(resetScroll=false) {
     else if(f)mountPlayer(f,num===undefined?undefined:Number(num));
     else app.innerHTML=`<div class="wrap page">${blank('未找到片源','本机文件和临时地址需要在本页重新添加。')}<button class="btn glass" data-action="import">添加片源</button></div>`;
     if(f?.ext){
-      if(sameShow && matchMedia('(max-width: 760px)').matches){
+      if(sameShow && oldSeason!==$('.seasons [aria-current]')?.textContent){
+        scrollTo(0,0);
+      } else if(sameShow && matchMedia('(max-width: 760px)').matches){
         const y=$('.channel-board').getBoundingClientRect();
         if(y.bottom>innerHeight || y.top<0)scrollBy(0,Math.min(y.top-10,y.bottom-innerHeight+12));
       }
@@ -419,13 +451,6 @@ function render(resetScroll=false) {
       (history.length?grid(history,true):blank('还没有观看记录','开始播放后，这里会记下你看到的位置。'))
   };
   app.innerHTML=route==='home'?home():`<div class="wrap page">${pages[route]()}</div>`;
-}
-function chooseFeature(n){
-  feature=(n+FEATURES.length)%FEATURES.length;
-  const focused=document.activeElement;
-  const retain=focused?.closest('.carousel')?`.carousel [data-action="${focused.dataset.action}"]${focused.dataset.value?`[data-value="${focused.dataset.value}"]`:''}`:null;
-  $('.hero').outerHTML=hero();
-  if(retain)$(retain)?.focus({preventScroll:true});
 }
 function plan(f) {
   modal(`安排追番 · ${escapeText(f.title)}`,`<p class="dim">选择每周观看这部动画的日子。</p><div class="plan-days">${[...days,'不安排'].map((day,n)=>`<button data-action="set-day" data-id="${f.id}" data-value="${n}" aria-pressed="${(db.days[f.id]??7)===n}">${day}</button>`).join('')}</div>`);
@@ -443,10 +468,11 @@ document.addEventListener('click',e=>{
   const {action,id,value}=btn.dataset;
   switch(action){
     case 'follow':toggle(byId(id));break;
-    case 'feature':chooseFeature(+value);break;
-    case 'prev':chooseFeature(feature-1);break;
-    case 'next':chooseFeature(feature+1);break;
-    case 'home-filter':homeType=value;render();break;
+    case 'theme':db.dark=!db.dark;applyTheme(db.dark);save();break;
+    case 'rotate':offset=(offset+12)%Number(value);render();$('.refresh')?.focus({preventScroll:true});break;
+    case 'home-filter':
+      homeType=value;offset=0;render();
+      $('.lead [aria-pressed="true"]')?.focus({preventScroll:true});break;
     case 'library-filter':libraryType=value;render();break;
     case 'follow-filter':followType=value;render();break;
     case 'day':selectedDay=+value;render();break;
@@ -488,7 +514,7 @@ function runSearch(){
 }
 $('#search').onsubmit=e=>{
   e.preventDefault();
-  if(!search.value.trim()){focusSearch();return;}
+  if(!search.value.trim()||getComputedStyle(search).display==='none'){focusSearch();return;}
   runSearch();search.blur();$('#search').classList.remove('open');
 };
 search.addEventListener('input',e=>{if(!e.isComposing)runSearch();});
@@ -503,16 +529,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();const v=session.video;
     if(v.paused)v.play().catch(()=>{});else v.pause();
   }
-  if($('.hero')&&['ArrowLeft','ArrowRight'].includes(e.key))chooseFeature(feature+(e.key==='ArrowRight'?1:-1));
 });
-let touch;
-app.addEventListener('touchstart',e=>{touch=e.target.closest('.hero')?e.touches[0]:null;},{passive:true});
-app.addEventListener('touchend',e=>{
-  const end=e.changedTouches[0];if(!touch||!$('.hero'))return;
-  const dx=end.clientX-touch.clientX;
-  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(end.clientY-touch.clientY)*2)chooseFeature(feature+(dx<0?1:-1));
-  touch=null;
-},{passive:true});
 window.addEventListener('hashchange',()=>render(true));
 window.addEventListener('pagehide',()=>{if(session)record(session);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&session)record(session);});

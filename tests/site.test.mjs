@@ -5,12 +5,12 @@ import test from 'node:test';
 
 const file = path => new URL('../site/'+path, import.meta.url);
 const read = path => readFileSync(file(path), 'utf8');
-const files = ['catalog.js','captions.js','channels.js','guide.js'];
+const files = ['catalog.js','captions.js','channels.js','posters.js','guide.js'];
 const html = read('index.html');
 const context = vm.createContext({});
 for (const path of files) vm.runInContext(read(path),context,{filename:path});
-const {GUIDE, FILMS, FEATURES, SOURCES, CAPTIONS, channels} =
-  vm.runInContext('({GUIDE,FILMS,FEATURES,SOURCES,CAPTIONS,channels})',context);
+const {GUIDE, FILMS, POSTERS, SOURCES, CAPTIONS, channels} =
+  vm.runInContext('({GUIDE,FILMS,POSTERS,SOURCES,CAPTIONS,channels})',context);
 
 test('all site scripts parse in load order, assets and routes are present',()=>{
   new vm.Script(read('app.js'));
@@ -22,9 +22,24 @@ test('all site scripts parse in load order, assets and routes are present',()=>{
   }
   const all=[...GUIDE,...FILMS].map(f=>f.id);
   assert.equal(all.length,new Set(all).size);
-  for (const id of FEATURES) assert.ok(all.includes(id));
-  for (const img of ['sintel-hero.png','frieren.png','covers.png','series.png','title.woff2'])
-    assert.ok(statSync(file('assets/'+img)).size>1000);
+  for(const id of all)assert.ok(POSTERS[id],id);
+  for(const film of GUIDE) {
+    film.seasons.forEach((season,i)=>{
+      const key=i===0?film.id:film.id+'-'+(i+1);
+      assert.ok(POSTERS[key],key);
+    });
+    if(film.uploader)assert.ok(POSTERS[film.id+'-2']);
+  }
+  const headers=read('_headers');
+  for(const [id,[src,page,file]] of Object.entries(POSTERS)) {
+    const url=new URL(src);
+    assert.equal(url.protocol,'https:');
+    assert.equal(new URL(page).protocol,'https:');
+    assert.ok(headers.split('img-src ')[1].split(';')[0].split(' ').includes(url.origin),url.href);
+    assert.ok(file.startsWith(id+'.'));
+    assert.match(file,/^[a-z\d-]+\.(?:jpg|webp|png)$/);
+  }
+  assert.doesNotMatch(read('app.js')+read('style.css')+read('guide.js'),/series\.png|covers\.png|sintel-hero|frieren\.png|\.painted/);
 });
 
 test('every selection leads to a distinct public episode page for each listed channel',t=>{

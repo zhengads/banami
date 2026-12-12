@@ -99,7 +99,7 @@ const GUIDE_DATA = [
       "items":[
         ["1","地鸣&罪人们",{"x":23659,"m":"rnpTuVkXHn","a":33047}]],"rice":[1548,"xfy2"],"detail":"jinjidejurenziyouzhiyiwanjiepianqianpianriyu-jianshanchuang","cartoon":"jinjidejurenziyouzhiyiwanjiepianqianpianriyu-jianshanchuang"},{"title":"完结篇 · 后篇",
       "items":[
-        ["1","天与地的战斗&朝向那座山丘的树",{"x":23574,"m":"pknB2owSfC","a":35985}]],"rice":[1539,"xfy2"],"detail":"jinjidejurenziyouzhiyiwanjiepianqianpianriyu-jianshanchuang","cartoon":"jinjidejurenziyouzhiyiwanjiepianqianpianriyu-jianshanchuang"}],"art":0,"alias":"進擊的巨人 巨人 进击の巨人 Attack on Titan AOT 自由之翼"},
+        ["1","天与地的战斗&朝向那座山丘的树",{"x":23574,"m":"pknB2owSfC","a":35985}]],"rice":[1539,"xfy2"],"detail":"jinjidejurenziyouzhiyiwanjiepianqianpianriyu-jianshanchuang","cartoon":"jinjidejurenziyouzhiyiwanjiepianqianpianriyu-jianshanchuang"}],"alias":"進擊的巨人 巨人 进击の巨人 Attack on Titan AOT 自由之翼"},
   {"id":"sins","title":"七大罪","genres":["奇幻","冒险","热血"],
     "seasons":[{"title":"第一季",
       "items":[
@@ -207,7 +207,7 @@ const GUIDE_DATA = [
         ["21","魔女不懈寻求之物",{"x":22265,"m":"3Feeikcl5z"}],
         ["22","混沌的冰山一角",{"x":22266,"m":"tKEFoWi9Si"}],
         ["23","永恒的王国",{"x":22267,"m":"DdPNsXpd7G"}],
-        ["24","传承之物",{"x":22268,"m":"VAAumqjMC2"}]],"rice":[1435,"xfy2"],"detail":"qidazui_di4ji_fennudeshenpanriyu-lingmuyang","cartoon":"qidazui_di4ji_fennudeshenpanriyu-lingmuyang"}],"art":1,"alias":"七宗罪 七原罪 七人传奇 The Seven Deadly Sins"},
+        ["24","传承之物",{"x":22268,"m":"VAAumqjMC2"}]],"rice":[1435,"xfy2"],"detail":"qidazui_di4ji_fennudeshenpanriyu-lingmuyang","cartoon":"qidazui_di4ji_fennudeshenpanriyu-lingmuyang"}],"alias":"七宗罪 七原罪 七人传奇 The Seven Deadly Sins"},
   {"id":"rock","title":"孤独摇滚！","genres":["音乐","日常","校园"],
     "seasons":[{"title":"第一季",
       "items":[
@@ -222,7 +222,7 @@ const GUIDE_DATA = [
         ["9","江之岛扶梯",{"b":706289,"x":11463,"m":"FopHpGSABF"}],
         ["10","天黑以后",{"b":718236,"x":11464,"m":"pGqbUwa2vg"}],
         ["11","十二进制的夕景",{"b":718237,"x":11465,"m":"5FoClglyNc"}],
-        ["12","愿你迎来黎明",{"b":718238,"x":11466,"m":"nrrx8Q3A7L"}]],"rice":[785,"xfy2"],"detail":"guduyaogunriyu-zhaitengguiyilang","cartoon":"guduyaogunriyu-zhaitengguiyilang"}],"art":2,"alias":"波奇 Bocchi the Rock"},
+        ["12","愿你迎来黎明",{"b":718238,"x":11466,"m":"nrrx8Q3A7L"}]],"rice":[785,"xfy2"],"detail":"guduyaogunriyu-zhaitengguiyilang","cartoon":"guduyaogunriyu-zhaitengguiyilang"}],"alias":"波奇 Bocchi the Rock"},
   {"id":"spy","title":"间谍过家家","genres":["喜剧","日常","动作"],
     "seasons":[{"title":"第一季",
       "items":[
@@ -263,7 +263,7 @@ const GUIDE_DATA = [
         ["9","维系未来的手",{"x":28409,"global":34,"m":"ytHvdEGsSj"}],
         ["10","享受度假胜地吧",{"x":28410,"global":35,"m":"hFEGxAsoBP"}],
         ["11","伯林特恋曲",{"x":28411,"global":36,"m":"DD5h7qLDNh"}],
-        ["12","家族的一员",{"x":28412,"global":37,"m":"qiA2SpUiNy"}]],"rice":[1933,"xfy2"],"detail":"jiandieguojiajia_diyijiriyu-yuantengdazai__FFpx","cartoon":"jiandieguojiajia_diyijiriyu-yuantengdazai"}],"art":3,"alias":"间谍家家酒 Spy Family"},
+        ["12","家族的一员",{"x":28412,"global":37,"m":"qiA2SpUiNy"}]],"rice":[1933,"xfy2"],"detail":"jiandieguojiajia_diyijiriyu-yuantengdazai__FFpx","cartoon":"jiandieguojiajia_diyijiriyu-yuantengdazai"}],"alias":"间谍家家酒 Spy Family"},
   {"id":"curse","title":"咒术回战","genres":["热血","奇幻","动作"],
     "seasons":[{"title":"第一季",
       "items":[
@@ -329,7 +329,7 @@ const GUIDE_DATA = [
         ["11","东京第一结界⑤",{"x":47425,"global":58,"m":"Qd53ubXgjY"}],
         ["12","仙台结界",{"x":47426,"global":59,"m":"nmSlgMsbvn"}]],"rice":[3248,"xfxf1"],"detail":"zhoushuhuizhan-jiejianxiaxia__0D0D","cartoon":"zhoushuhuizhan-jiejianxiaxia"},{"title":"剧场版 0",
       "items":[
-        ["全片","",{"b":826152}]]}],"art":4,"alias":"咒術迴戰 Jujutsu Kaisen"},
+        ["全片","",{"b":826152}]]}],"alias":"咒術迴戰 Jujutsu Kaisen"},
   {"id":"dungeon","title":"迷宫饭","genres":["冒险","美食","喜剧"],
     "seasons":[{"title":"第一季",
       "items":[
@@ -356,7 +356,7 @@ const GUIDE_DATA = [
         ["21","蛋 | 黄金国",{"b":819849,"x":206,"m":"EYPMAbR9mX"}],
         ["22","狮鹫 | 使魔",{"b":823840,"x":207,"m":"J2jctkqlhA"}],
         ["23","狮鹫肉汤 | 饺子1",{"b":823841,"x":208,"m":"TtuasUJzc3"}],
-        ["24","饺子2 | 培根煎蛋",{"b":823842,"x":209,"m":"887L7EUlKf"}]],"rice":[16,"xfxf1"],"detail":"migongfanshejianshangdedixiachengriyu-jiujingliangzi","cartoon":"migongfanshejianshangdedixiachengriyu-jiujingliangzi"}],"art":5,"alias":"舌尖上的地下城 Delicious in Dungeon"},
+        ["24","饺子2 | 培根煎蛋",{"b":823842,"x":209,"m":"887L7EUlKf"}]],"rice":[16,"xfxf1"],"detail":"migongfanshejianshangdedixiachengriyu-jiujingliangzi","cartoon":"migongfanshejianshangdedixiachengriyu-jiujingliangzi"}],"alias":"舌尖上的地下城 Delicious in Dungeon"},
   {"id":"frieren","title":"葬送的芙莉莲","genres":["奇幻","冒险","治愈"],
     "seasons":[{"title":"第一季",
       "items":[
@@ -603,8 +603,8 @@ const GUIDE_DATA = [
         ["12","自动手记人偶与「爱」",{"b":173297}],
         ["13","自动手记人偶与「爱」",{"b":173298}],
         ["Extra(4.5)","一定会理解「爱」的真谛",{"b":251591}]]}]},
-  {"id":"ss2546","title":"言叶之庭","genres":["日常","少女","治愈"],
-    "seasons":[{"title":"剧集",
+  {"id":"ss2546","title":"言叶之庭","genres":["电影","日常","治愈"],
+    "seasons":[{"title":"电影",
       "items":[
         ["全片","言叶之庭",{"b":63669}]]}]},
   {"id":"ss25622","title":"终将成为你","genres":["爱情","校园"],

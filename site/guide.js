@@ -31,22 +31,13 @@ function sitesSearch(q) {
   return `<section class="cross"><span>在其他站点搜索「${escapeText(q)}」</span><div>${sites.map(([name,url])=>
     `<a ${extAttrs} href="${url}${term}">${name}${icon('out')}</a>`).join('')}</div></section>`;
 }
-function guideCover(f){
-  if(f.art!=null)return `<span class="art painted series" style="--x:${f.art*20}%"></span>`;
-  if(f.id==='frieren')return '<img class="art frieren" src="assets/frieren.png" alt="">';
-  const hue = [...f.id].reduce((h,c)=>h*7+c.charCodeAt(0),0)%360;
-  return `<span class="art book" style="--h:${hue}"><i></i><b>${escapeText(f.title.split(/[（(～/]/)[0])}</b></span>`;
-}
 function guideBadge(f) {
   return f.uploader?`${f.episodes.length} 部短片`: f.genres.includes('电影')?'电影':`${f.episodes.length} 集`;
 }
 function results(items) {
-  const covers=items.filter(f=>!f.ext || f.art!=null || f.id==='frieren');
-  const rest=items.filter(f=>!covers.includes(f));
-  return (covers.length ? grid(covers) : '')+(rest.length?`<div class="directory">
-    ${rest.map(f=>`<article><a href="#play/${f.id}"><strong>${escapeText(f.title)}</strong>
-      <small>${f.uploader?'UP 主 · '+escapeText(f.uploader):escapeText(f.genres.join(' / '))}　·　${guideBadge(f)}</small></a>${follow(f,true)}</article>`).join('')}
-    </div>`:'');
+  const titles=items.filter(f=>!horizontal(f));
+  const videos=items.filter(horizontal);
+  return grid([...titles,...videos]);
 }
 function guidePage(f,requested) {
   const p=db.progress[f.id], last=p?.index||0;
@@ -65,7 +56,7 @@ function guidePage(f,requested) {
   const saved=p && f.episodes[p.index];
   app.innerHTML=`<div class="wrap page guide" data-id="${f.id}">
     <a class="back" href="#${backPage}">${icon('arrow')}返回${backName}</a>
-    <div class="guide-head"><div class="portrait">${guideCover(f)}</div>
+    <div class="guide-head"><div class="portrait${f.uploader?' landscape':''}">${cover(f,i,true)}</div>
       <div><h1>${escapeText(f.title)}</h1>
         <p class="dim">${f.uploader?'UP 主 · '+escapeText(f.uploader):`${f.genres.join(' / ')}　·　${guideBadge(f)}`}</p>
         <div class="actions">${follow(f)}${saved?`<a class="last" href="${route(p.index)}">${p.ended?'已看完':'上次打开'} ${escapeText(saved[1])}</a>`:''}</div>
